@@ -3,7 +3,7 @@
 [<img src="influx-logo.png" align="right" width="100">](https://www.influxdata.com/)
 
 [![Build Status](https://github.com/markwragg/PowerShell-Influx/actions/workflows/build.yml/badge.svg)](https://github.com/markwragg/PowerShell-Influx/actions/workflows/build.yml)
-![coverage](https://img.shields.io/badge/coverage-93%25-brightgreen.svg)
+![coverage](https://img.shields.io/badge/coverage-96%25-brightgreen.svg)
 [![PowerShell Gallery Version](https://img.shields.io/powershellgallery/v/Influx?label=PS%20Gallery)](https://www.powershellgallery.com/packages/Influx)
 [![PowerShell Gallery Downloads](https://img.shields.io/powershellgallery/dt/Influx?color=D3D3D3)](https://www.powershellgallery.com/packages/Influx)
 

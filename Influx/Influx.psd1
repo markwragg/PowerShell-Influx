@@ -12,7 +12,7 @@
 RootModule = 'Influx.psm1'
 
 # Version number of this module.
-ModuleVersion = '1.0.102'
+ModuleVersion = '2.0.3'
 
 # Supported PSEditions
 # CompatiblePSEditions = @()
