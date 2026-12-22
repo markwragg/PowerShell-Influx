@@ -1,5 +1,12 @@
 # Change Log
 
+## !Deploy
+
+* [Bug] Fixed `Write-Influx` failing against InfluxDB 3 when no timestamp was specified. Lines without a timestamp ended with a trailing space, which InfluxDB 3 rejects. `Write-InfluxUDP` had the same trailing space.
+* [Bug] Fixed `Write-Influx`, `Write-InfluxUDP` and `ConvertTo-InfluxLineString` writing a metric that had no tags or timestamp with those of the previous metric in the same call. Note: such metrics are now stored without tags and with the current time, so they may appear as a new series in existing dashboards. Data that has already been written is not changed.
+* [Bug] Fixed `Write-Influx -Bulk` sending an empty request, which InfluxDB 3 rejects, when the number of metrics was an exact multiple of `-BulkSize` or there was nothing to send.
+* [Bug] Fixed `Write-Influx` and `Write-InfluxUDP` producing an invalid line when every tag had an empty value.
+
 ## [2.0.2] - 2026-09-25
 
 * [Bug] Fixed [#16](https://github.com/markwragg/PowerShell-Influx/issues/16) where a `[datetime]` metric value was written using its culture-dependent `ToString()` representation, which is not valid InfluxDB Line Protocol and always failed the write with `invalid number`. `[datetime]` metric values are now converted to a Unix nanosecond integer field. Also, a metric value that's a complex object with no meaningful `ToString()` (e.g. certain SDK objects) now emits a `Write-Warning` instead of silently writing the type name. Boolean metric values are unaffected - InfluxDB requires them unquoted, which this module already did correctly.

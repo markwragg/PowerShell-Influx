@@ -185,11 +185,13 @@
 
         foreach ($MetricObject in $InputObject) {
 
+            # Reset for each metric, so that one without tags or a timestamp doesn't inherit those of the previous metric.
+            $TagData = $null
+            $TimeStampData = $null
+
             if ($MetricObject.TimeStamp) {
-                $timeStampNanoSecs = $MetricObject.Timestamp | ConvertTo-UnixTimeNanosecond
-            }
-            else {
-                $null = $timeStampNanoSecs
+                # Includes the separating space, as InfluxDB 3 rejects lines with trailing whitespace.
+                $TimeStampData = " $($MetricObject.TimeStamp | ConvertTo-UnixTimeNanosecond)"
             }
 
             if (($MetricObject.Tags).count -ne 0) {
@@ -203,7 +205,7 @@
                     }
                 }
                 $TagData = $TagData -Join ','
-                $TagData = ",$TagData"
+                if ($TagData) { $TagData = ",$TagData" }
             }
  
             if ($SingleLineMetrics) {
@@ -218,7 +220,7 @@
                 }
                 $MetricData = $MetricData -Join ','
 
-                $Body = "$($MetricObject.Measure | Out-InfluxEscapeString)$TagData $MetricData $timeStampNanoSecs"
+                $Body = "$($MetricObject.Measure | Out-InfluxEscapeString)$TagData $MetricData$TimeStampData"
             }
             else {
 
@@ -230,7 +232,7 @@
                     else {
                         $MetricValue = $MetricObject.Metrics[$Metric] | Format-InfluxFieldValue
 
-                        "$($MetricObject.Measure | Out-InfluxEscapeString)$TagData $($Metric | Out-InfluxEscapeString)=$MetricValue $timeStampNanoSecs"
+                        "$($MetricObject.Measure | Out-InfluxEscapeString)$TagData $($Metric | Out-InfluxEscapeString)=$MetricValue$TimeStampData"
                     }
                 }
             }
@@ -276,7 +278,8 @@
         
     }
     end {
-        if ($Bulk) {
+        # Nothing is left to send if the last batch was exactly BulkSize, or if there were no metrics.
+        if ($Bulk -and $BulkBody) {
             $BulkBody = $BulkBody -Join "`n"
             
             if ($PSCmdlet.ShouldProcess($URI, $BulkBody)) {

@@ -72,11 +72,13 @@
 
         ForEach ($MetricObject in $InputObject) {
             
+            # Reset for each metric, so that one without tags or a timestamp doesn't inherit those of the previous metric.
+            $TagData = $null
+            $TimeStampData = $null
+
             if ($MetricObject.TimeStamp) {
-                $timeStampNanoSecs = $MetricObject.Timestamp | ConvertTo-UnixTimeNanosecond
-            }
-            else {
-                $null = $timeStampNanoSecs
+                # Includes the separating space, as InfluxDB 3 rejects lines with trailing whitespace.
+                $TimeStampData = " $($MetricObject.TimeStamp | ConvertTo-UnixTimeNanosecond)"
             }
 
             if ($MetricObject.Tags) {
@@ -105,7 +107,7 @@
             }
             $MetricData = $MetricData -Join ','
 
-            $Body = "$($MetricObject.Measure | Out-InfluxEscapeString -StringType Measurement)"+ $(if($TagData) {","}) + $TagData + " " + $MetricData + $(if($timeStampNanoSecs) {" "}) + $timeStampNanoSecs 
+            $Body = "$($MetricObject.Measure | Out-InfluxEscapeString -StringType Measurement)"+ $(if($TagData) {","}) + $TagData + " " + $MetricData + $TimeStampData
 
             if ($Body) {
                 $Body = $Body -Join "`n"
