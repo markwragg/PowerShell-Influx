@@ -1,6 +1,6 @@
 # Change Log
 
-## !Deploy
+## [2.0.3] - 2026-12-22
 
 * [Bug] Fixed `Write-Influx` failing against InfluxDB 3 when no timestamp was specified. Lines without a timestamp ended with a trailing space, which InfluxDB 3 rejects. `Write-InfluxUDP` had the same trailing space.
 * [Bug] Fixed `Write-Influx`, `Write-InfluxUDP` and `ConvertTo-InfluxLineString` writing a metric that had no tags or timestamp with those of the previous metric in the same call. Note: such metrics are now stored without tags and with the current time, so they may appear as a new series in existing dashboards. Data that has already been written is not changed.
